@@ -27,6 +27,37 @@ Nineteen words, comfortably inside the twenty-five word gate, and
 the closing image -- an audience of coworkers -- is the last thing
 the reader sees, which is exactly where a resignation letter should
 leave its reader: slightly ashamed.
+
+Second-builder notes, after rereading the line cold. The sentence
+earns its length in three beats. First, the discovery is stated as
+a subordinate clause, as if it were a routine audit finding rather
+than a shock -- that flatness is the joke's engine, because the cat
+refuses to give the human the satisfaction of a scene. Second, the
+colon does the work of a letterhead: everything before it is the
+incident report, everything after it is the formal ground for
+leaving, and the pivot from "I resign" to "a professional" quietly
+promotes the cat from pet to colleague, which reframes the whole
+household as a workplace with standards the owner has breached.
+Third, the sting is saved for the final noun. A camera alone might
+be forgiven as doting; coworkers cannot. They turn a private
+indignity into a public one, and they implicate the owner twice --
+once for installing the lens, once for showing the footage around
+the office. The reader, who very likely has been that coworker
+gathered round someone's phone, is caught in the blast radius.
+
+The word "perform" is the load-bearing choice. It accuses the
+audience of mistaking ordinary cat behaviour for a show staged for
+them, and it lets the cat reclaim authorship of its own movements
+in the act of quitting. Likewise "cuteness" is named only to be
+disowned: the letter never itself tries to be cute, never reaches
+for a pun on paws or nine lives, and that restraint is what keeps
+the register believable for the full nineteen words. Stock cat
+material would break the spell, because a cat joking about naps
+is a mascot; a cat citing surveillance as grounds for resignation
+is an employee, and employees can walk out. That possibility --
+that the household has just lost staff it cannot replace -- is the
+threat humming under the politeness, and it is why the line reads
+as a letter rather than a caption.
 """
 
 import os
@@ -40,9 +71,15 @@ ENTRY = (
 def resolve_output_dir():
     """Where entry.txt belongs: MAKEFUN_OUTPUT_DIR, else /output.
 
-    A relative override is anchored to the bot directory so the file
-    lands next to the program rather than wherever the shell happens
-    to be standing.
+    Resolution order matters. The platform sets MAKEFUN_OUTPUT_DIR
+    when it runs the bot, so that variable wins outright. Only when
+    it is absent do we fall back to the conventional /output mount.
+    A relative override is anchored to the bot directory (itself
+    overridable via MAKEFUN_BOT_DIR) so the file lands next to the
+    program rather than wherever the shell happens to be standing;
+    an absolute override is honoured exactly as given. The caller
+    creates the directory, so this helper stays a pure path
+    computation with no filesystem side effects to reason about.
     """
     bot_home = os.environ.get("MAKEFUN_BOT_DIR") or os.path.dirname(
         os.path.abspath(__file__)
@@ -54,10 +91,20 @@ def resolve_output_dir():
 
 
 def check_the_gates(text):
-    """Refuse to ship anything the bounty would reject on sight."""
+    """Refuse to ship anything the bounty would reject on sight.
+
+    Every assertion mirrors a stated gate, plus two typographic
+    guards the letter itself depends on: it must open like a formal
+    sentence and close with a full stop, and its spacing must be
+    exactly single spaces throughout, so the line that was judged
+    on paper is byte-for-byte the line that gets written.
+    """
     assert 1 <= len(text) <= 200, len(text)
     assert len(text.split()) <= 25, len(text.split())
+    assert text[0].isupper(), "a resignation opens with a capital"
     assert text.endswith("."), "a resignation ends with a full stop"
+    assert "  " not in text, "no double spaces"
+    assert chr(9) not in text, "no tabs"
     assert chr(10) not in text and chr(13) not in text, "one line only"
     assert text == " ".join(text.split()), "single spaces, no padding"
     assert all(32 <= ord(ch) != 127 for ch in text), "no control characters"
